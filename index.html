@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneNET 香港節點 · 資料與照片快照</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div class="eyebrow">OneNET · 香港節點</div>
+<h1>感測資料與照片文件快照</h1>
+<p class="sub">由本機 IdeaClaw 透過已設定的 OneNET Connector 讀取裝置屬性與設備文件，所產生的靜態可視化頁面。</p>
+<div class="meta">
+<span class="chip"><span class="dot"></span>OneNET 香港節點 Connector</span>
+<span class="chip"><span class="dot snap"></span>資料快照 <b id="snap">—</b></span>
+<span class="chip">歷史區間 約 6 天（平台上限 7 天）</span>
+<span class="chip">靜態頁面 · 不自動更新</span>
+</div>
+</header>
+
+<h2><span class="bar"></span>屬性功能點</h2>
+<p class="hint">共 4 個功能點：2 個已有上報數值，2 個尚無資料。</p>
+<div class="grid cards" id="cards"></div>
+
+<h2><span class="bar"></span>歷史趨勢</h2>
+<p class="hint">原生 SVG 折線圖，滑鼠移入或手指點擊可查看時間與數值；橫軸依時間順序等距排列。</p>
+<div class="grid charts" id="charts"></div>
+
+<h2><span class="bar"></span>設備照片文件</h2>
+<p class="hint">帳號下共 2 筆檔案；檔案二進位內容未能透過 Connector 取得可嵌入的 base64，故以資訊卡片呈現。</p>
+<div class="grid files" id="files"></div>
+<div class="note" id="fileNote"></div>
+
+<h2><span class="bar"></span>資料來源與說明</h2>
+<div class="src">
+<ul>
+<li>平台：<code>OneNET 香港節點</code>，以本機已設定的 Connector 憑證存取，頁面不含任何憑證資訊。</li>
+<li>屬性最新值：<code>get latest properties</code>；屬性歷史：<code>query property history</code>（查詢區間 1797570000000–1798094000000，約 6 天，符合平台 7 天上限）。</li>
+<li>設備文件清單：<code>list account files</code>；文件內容：<code>download device file</code>（回應為空／二進位串流，無法轉成 base64 內嵌）。</li>
+<li>temperature 取得 46 筆、humidity 取得 46 筆歷史資料；light、soil_humi 於查詢區間內為 0 筆（空狀態，非錯誤）。</li>
+<li><b>此頁為靜態快照</b>：數值為產生當時的狀態，重新開啟不會自動更新。</li>
+</ul>
+</div>
+
+<footer>IdeaClaw 自動產生 · OneNET 香港節點資料快照 · 無外部 CDN 或第三方程式庫。</footer>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/chart.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
