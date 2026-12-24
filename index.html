@@ -1,53 +1,93 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OneNET 香港節點 · 資料與照片快照</title>
-<link rel="stylesheet" href="assets/app.css">
-</head>
-<body>
-<div class="wrap">
-<header class="top">
-<div class="eyebrow">OneNET · 香港節點</div>
-<h1>感測資料與照片文件快照</h1>
-<p class="sub">由本機 IdeaClaw 透過已設定的 OneNET Connector 讀取裝置屬性與設備文件，所產生的靜態可視化頁面。</p>
-<div class="meta">
-<span class="chip"><span class="dot"></span>OneNET 香港節點 Connector</span>
-<span class="chip"><span class="dot snap"></span>資料快照 <b id="snap">—</b></span>
-<span class="chip">歷史區間 約 6 天（平台上限 7 天）</span>
-<span class="chip">靜態頁面 · 不自動更新</span>
+<!DOCTYPE html><html lang=zh-Hant><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>OneNET 香港節點</title><link rel=stylesheet href=assets/app.css><style>
+#f{display:grid;gap:10px;padding:16px}
+.r{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+#f label{font-size:.78rem;color:var(--text-faint)}
+#f input{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(148,163,184,.07);color:var(--text);font:inherit;font-size:.88rem}
+#f input:focus{outline:none;border-color:var(--accent)}
+.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{padding:9px 18px;border:0;border-radius:10px;cursor:pointer;font:inherit;font-size:.88rem;font-weight:650;color:#04121a;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+button:disabled{opacity:.55}
+.ok{color:var(--accent)}.err{color:#fb7185}
+</style></head><body><div class=wrap>
+<header class=top><div class=eyebrow>OneNET · 香港節點</div><h1>感測資料與照片文件</h1>
+<p class=sub>填入 OneNET 參數並提交，瀏覽器會現場產生 token 直接呼叫 ThingModel HTTP API，抓取最新屬性、歷史與檔案後重繪本頁。</p>
+<div class=meta><span class=chip><span class=dot></span>OneNET 香港節點 HTTP API</span>
+<span class=chip>資料快照 <b id=snap>—</b></span>
+<span class=chip id=mode>未提交 · 顯示靜態快照</span></div></header>
+
+<h2><span class=bar></span>連線參數</h2>
+<p class=hint>憑證只留在本頁記憶體，不會寫入檔案或送往第三方。</p>
+<form class=card id=f autocomplete=off><div class=r>
+<label>產品 ID (product_id)<input id=pid required></label>
+<label>設備名稱 (device_name)<input id=dev required></label>
+<label>用戶 ID (user_id)<input id=uid required></label>
+<label>AccessKey<input id=key type=password required></label>
+<label>歷史天數 (1-7)<input id=days type=number value=6 min=1 max=7></label>
+<label>歷史筆數上限<input id=lim type=number value=200 min=1></label>
+</div><label>API 端點 (有代理時改這裡)<input id=base value="https://www.onenet.hk.chinamobile.com:2616"></label>
+<div class=act><button id=go>提交並抓取</button><span id=st>尚未提交</span></div></form>
+
+<h2><span class=bar></span>屬性功能點</h2><p class=hint id=ph>靜態快照</p><div class="grid cards" id=cards></div>
+<h2><span class=bar></span>歷史趨勢</h2><div class="grid charts" id=charts></div>
+<h2><span class=bar></span>設備文件</h2><p class=hint id=fh></p><div class="grid files" id=files></div><div class=note id=fileNote></div>
+
+<footer>IdeaClaw · OneNET 香港節點 · 提交後即時抓取；如遇 CORS 限制請改用代理端點或裝置端 Connector。</footer>
 </div>
-</header>
-
-<h2><span class="bar"></span>屬性功能點</h2>
-<p class="hint">共 4 個功能點：2 個已有上報數值，2 個尚無資料。</p>
-<div class="grid cards" id="cards"></div>
-
-<h2><span class="bar"></span>歷史趨勢</h2>
-<p class="hint">原生 SVG 折線圖，滑鼠移入或手指點擊可查看時間與數值；橫軸依時間順序等距排列。</p>
-<div class="grid charts" id="charts"></div>
-
-<h2><span class="bar"></span>設備照片文件</h2>
-<p class="hint">帳號下共 2 筆檔案；檔案二進位內容未能透過 Connector 取得可嵌入的 base64，故以資訊卡片呈現。</p>
-<div class="grid files" id="files"></div>
-<div class="note" id="fileNote"></div>
-
-<h2><span class="bar"></span>資料來源與說明</h2>
-<div class="src">
-<ul>
-<li>平台：<code>OneNET 香港節點</code>，以本機已設定的 Connector 憑證存取，頁面不含任何憑證資訊。</li>
-<li>屬性最新值：<code>get latest properties</code>；屬性歷史：<code>query property history</code>（查詢區間 1797570000000–1798094000000，約 6 天，符合平台 7 天上限）。</li>
-<li>設備文件清單：<code>list account files</code>；文件內容：<code>download device file</code>（回應為空／二進位串流，無法轉成 base64 內嵌）。</li>
-<li>temperature 取得 46 筆、humidity 取得 46 筆歷史資料；light、soil_humi 於查詢區間內為 0 筆（空狀態，非錯誤）。</li>
-<li><b>此頁為靜態快照</b>：數值為產生當時的狀態，重新開啟不會自動更新。</li>
-</ul>
-</div>
-
-<footer>IdeaClaw 自動產生 · OneNET 香港節點資料快照 · 無外部 CDN 或第三方程式庫。</footer>
-</div>
-<script src="assets/data.js"></script>
-<script src="assets/chart.js"></script>
-<script src="assets/app.js"></script>
-</body>
-</html>
+<script src=assets/data.js></script><script src=assets/chart.js></script><script src=assets/app.js></script>
+<script>
+(function(
+var $=function(i){return document.getElementById(i)},
+C=["#2dd4bf","#60a5fa","#fbbf24","#f472b6"],
+B={s:"/thingmodel/query-thing-model",l:"/thingmodel/query-device-property",h:"/thingmodel/query-device-property-history",f:"/device/file-list"};
+function d64(b){for(var s="",i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
+function tok(u,k){var e=new TextEncoder(),r="userid/"+u,t=Math.floor(Date.now()/1e3)+3600;
+return crypto.subtle.importKey("raw",e.encode(k),{name:"HMAC",hash:"SHA-1"},!1,["sign"])
+.then(function(x){return crypto.subtle.sign("HMAC",x,e.encode(r+"\n"+t))})
+.then(function(s){return "version=2018-10-31&res="+encodeURIComponent(r)+"&et="+t+"&method=sha1&sign="+encodeURIComponent(b64(new Uint8Array(s)))})}
+function api(b,p,q,t){return fetch(b.replace(/\/+$/,"")+p+"?"+new URLSearchParams(q),{headers:{Authorization:t}}).then(function(r){
+return r.text().then(function(x){var j;try{j=JSON.parse(x)}catch(e){throw new Error("HTTP ""r.status+" "+x.slice(0,80))}
+if(j.code!==0)throw new Error("code "+j.code+" "+j.msg);return j.data})})}
+function dec(v,s){var b=0,e=1;[v,s].forEach(function(x){if(x==null||x==="")return;e=0;var i=String(x).indexOf(".");b=Math.max(b,i<0?0:Math.min(3,String(x).length-i-1))});return e?1:b}
+function st(m,c){$("st").textContent=m;$("st").className=c||""}
+function draw(){var s=document.createElement("script");s.src="assets/app.js?t="+Date.now();document.body.appendChild(s)}
+function run(){
+var b=$("base").value.trim(),p=$("pid").value.trim(),d=$("dev").value.trim(),u=$("uid").value.trim(),k=$("key").value,
+dy=Math.min(7,Math.max(1,+$("days").value||6)),lm=Math.max(1+$("lim").value||200);
+if(!b||!p||!d||!u||!k)return st("請填寫全部參數","err");
+if(!(window.crypto&&crypto.subtle))return st("需要 HTTPS 環境才能產生 token","err");
+var btn=$("go"),now=Date.now(),s0=now-dy*864e5,t;
+btn.disabled=1;st("產生 token…");
+tok(u,k).then(function(x){t=x;st("讀取屬性…");
+return Promise.all([api(b,B.s,{product_id:p},t).catch(function(){return null}),api(b,B.l,{product_id:p,device_name:d},t)])})
+.then(function(r){var sp=(r[0]&&r[0].properties)||[],lv=r[1]||[],M={},L={};
+sp.forEach(function(x){M[x.identifier]=x});lv.forEach(function(x){L[x.identifier]=x});
+var ids=sp.length?sp.map(function(x){return x.identifier}):Object.keys(L);
+st("讀取歷史…");
+return Promise.all(ids.map(function(id){return api(b,B.h,{product_id:p,device_name:d,identifier:id,start_time:s0,end_time:now,limit:lm},t)
+.then(function(x){return (x&&x.list)||[]}).catch(function(){return []})})).then(function(H){return {ids:ids,M:M,L:L,H:H}})})
+.then(function(o){st("讀取檔案…");return api(b,B.f,{limit:20,offset:0},t)
+.then(function(x){o.F=(x&&x.list)||[]}).catch(function(){o.F=null}).then(function(){return o})})
+.then(function(o){
+var ps=o.ids.map(function(id,i){var m=o.M[id]||{},l=o.L[id]||{},sp=(m.dataType&&m.dataType.specs)||{},
+v=(l.value==null||l.value==="")?null:+l.value;
+if(v!==null&&!isFinite(v))v=null;
+var h=(o.H[i]||[]).map(function(x){return [+x.time,+x.value]}).filter(function(x){return isFinite(x[0])&&isFinite(x[1])}).sort(function(a,c){return a[0]-c[0]}),
+rg=(sp.min!=null&&sp.min!==""&&sp.max!=null&&sp.max!=="")?sp.min+" – "+sp.max:"—";
+return {id:id,name:m.name||l.name||id,unit:sp.unit||"",fmt:dec(l.value,sp.step),range:rg,value:v,time:l.time||null,color:C[i%C.length],data:h}});
+var O=window.ONENET||{},F=O.files||[];
+if(o.F)F=o.F.map(function(f){var e=(/\.(\w+)$/.exec(f.name||"")||[,""])[1].toUpperCase();
+return {name:f.name,fid:f.fid,size:f.file_size,ct:f.ct,kind:e==="JPG"||e==="JPEG"?"JPEG 影像":e==="PNG"?"PNG 影像":(e?e+" 檔案":"檔案")}});
+window.ONENET={snap:Date.now(),props:ps,files:F};
+var n=ps.filter(function(x){return x.value!==null}).length;
+$("ph").textContent="共 "+ps.length+" 個功能點："+n+" 個有值，"+(ps.length-n)+" 個無資料";
+$("fh").textContent="共 "+F.length+" 筆檔案";
+$("mode").textContent="已更新 "+new Date().toLocaleTimeString();
+draw();st("完成：已更新 "+ps.length+" 個功能點、"+F.length+" 筆檔案","ok")})
+.catch(function(e){var m=(e&&e.message)||String(e);
+if(/fetch|Network|Load failed/i.test(m))m="無法連線 OneNET（可能是 CORS），請改用代理端點或裝置端 Connector";
+st("失敗："+m,"err")})
+.then(function(){btn.disabled=0})}
+$("f").addEventListener("submit",function(e){e.preventDefault();run()});
+})();
+</script>
+</body></html>
