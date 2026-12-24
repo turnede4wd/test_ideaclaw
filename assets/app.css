@@ -136,7 +136,7 @@ h2 .bar {
   width: 4px;
   height: 1.05em;
   border-radius: 4px;
-  background: linear-gradient(180deg, var(--accent), vacigt-accent-2));
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
 }
 
 .hint {
@@ -145,7 +145,7 @@ h2 .bar {
   font-size: 0.83rem;
 }
 
-/* ---------- 姀绚 ---------- */
+/* ---------- 格線 ---------- */
 
 .grid {
   display: grid;
@@ -236,7 +236,7 @@ h2 .bar {
   font-size: 0.8rem;
 }
 
-.card-row .{ k { color: var(--text-faint); white-space: nowrap; }
+.card-row .k { color: var(--text-faint); white-space: nowrap; }
 .card-row .v { color: var(--text-dim); text-align: right; }
 
 .badge {
