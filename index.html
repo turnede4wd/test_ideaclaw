@@ -35,7 +35,7 @@ button:disabled{opacity:.55}
 </div>
 <script src=assets/data.js></script><script src=assets/chart.js></script><script src=assets/app.js></script>
 <script>
-(function(
+(function(){
 var $=function(i){return document.getElementById(i)},
 C=["#2dd4bf","#60a5fa","#fbbf24","#f472b6"],
 B={s:"/thingmodel/query-thing-model",l:"/thingmodel/query-device-property",h:"/thingmodel/query-device-property-history",f:"/device/file-list"};
@@ -45,14 +45,14 @@ return crypto.subtle.importKey("raw",e.encode(k),{name:"HMAC",hash:"SHA-1"},!1,[
 .then(function(x){return crypto.subtle.sign("HMAC",x,e.encode(r+"\n"+t))})
 .then(function(s){return "version=2018-10-31&res="+encodeURIComponent(r)+"&et="+t+"&method=sha1&sign="+encodeURIComponent(b64(new Uint8Array(s)))})}
 function api(b,p,q,t){return fetch(b.replace(/\/+$/,"")+p+"?"+new URLSearchParams(q),{headers:{Authorization:t}}).then(function(r){
-return r.text().then(function(x){var j;try{j=JSON.parse(x)}catch(e){throw new Error("HTTP ""r.status+" "+x.slice(0,80))}
+return r.text().then(function(x){var j;try{j=JSON.parse(x)}catch(e){throw new Error("HTTP "+r.status+" "+x.slice(0,80))}
 if(j.code!==0)throw new Error("code "+j.code+" "+j.msg);return j.data})})}
 function dec(v,s){var b=0,e=1;[v,s].forEach(function(x){if(x==null||x==="")return;e=0;var i=String(x).indexOf(".");b=Math.max(b,i<0?0:Math.min(3,String(x).length-i-1))});return e?1:b}
 function st(m,c){$("st").textContent=m;$("st").className=c||""}
 function draw(){var s=document.createElement("script");s.src="assets/app.js?t="+Date.now();document.body.appendChild(s)}
 function run(){
 var b=$("base").value.trim(),p=$("pid").value.trim(),d=$("dev").value.trim(),u=$("uid").value.trim(),k=$("key").value,
-dy=Math.min(7,Math.max(1,+$("days").value||6)),lm=Math.max(1+$("lim").value||200);
+dy=Math.min(7,Math.max(1,+$("days").value||6)),lm=Math.max(+$("lim").value||200,1);
 if(!b||!p||!d||!u||!k)return st("請填寫全部參數","err");
 if(!(window.crypto&&crypto.subtle))return st("需要 HTTPS 環境才能產生 token","err");
 var btn=$("go"),now=Date.now(),s0=now-dy*864e5,t;
