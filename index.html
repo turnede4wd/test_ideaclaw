@@ -87,7 +87,13 @@ draw();st("完成：已更新 "+ps.length+" 個功能點、"+F.length+" 筆檔�
 if(/fetch|Network|Load failed/i.test(m))m="無法連線 OneNET（可能是 CORS），請改用代理端點或裝置端 Connector";
 st("失敗："+m,"err")})
 .then(function(){btn.disabled=0})}
-$("f").addEventListener("submit",function(e){e.preventDefault();run()});
+function cfg(){return["pid","dev","uid","key","days","lim","base"]}
+function save(){try{var o={};cfg().forEach(function(k){var el=$(k);if(el)o[k]=el.value});localStorage.setItem("onenet",JSON.stringify(o))}catch(e){}}
+function restore(){try{var o=JSON.parse(localStorage.getItem("onenet")||"{}");cfg().forEach(function(k){var el=$(k);if(el&&o[k]!=null&&o[k]!=="")el.value=o[k]});return !!(o.pid&&o.dev&&o.uid&&o.key)}catch(e){return false}}
+var T=0;
+function auto(){if(T)return;T=setInterval(function(){if($("go").disabled)return;run()},3e4)}
+$("f").addEventListener("submit",function(e){e.preventDefault();save();run();auto()});
+if(restore()){run();auto()}else{$("st").textContent="請輸入連線參數後提交（會記住，並每 30 秒自動更新）"}
 })();
 </script>
 </body></html>
