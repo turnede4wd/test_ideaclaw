@@ -192,7 +192,28 @@
         rows.appendChild(row("類型", f.kind || "—"));
         card.appendChild(rows);
 
-        card.appendChild(el("div", "file-fid", "fid: " + (f.fid || "—")));
+        var fid = f.fid || "—";
+        var isImg = /^(jpeg|jpg|png|bmp|gif|webp|tiff|tif)/i.test(String(f.kind || "")) ||
+          /^image\//i.test(String(f.ct || "")) ||
+          /\.(jpe?g|png|bmp|gif|webp|tiff?)$/i.test(String(f.name || ""));
+        var imgSrc = f.src || (isImg && f.fid ? DL + encodeURIComponent(f.fid) : "");
+        if (imgSrc) {
+          var thumb = el("img", "file-thumb");
+          thumb.alt = f.name || "設備圖片預覽";
+          thumb.loading = "lazy";
+          thumb.style.display = "block";
+          thumb.style.width = "100%";
+          thumb.style.marginTop = "10px";
+          thumb.style.borderRadius = "10px";
+          thumb.style.background = "rgba(148,163,184,.07)";
+          thumb.onerror = function () {
+            var fb = el("div", "file-thumb-err", "預覽圖載入失敗（fid: " + fid + "）");
+            if (thumb.parentNode) thumb.parentNode.replaceChild(fb, thumb);
+          };
+          thumb.src = imgSrc;
+          card.appendChild(thumb);
+        }
+        card.appendChild(el("div", "file-fid", "fid: " + fid));
         host.appendChild(card);
       });
     }
