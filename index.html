@@ -41,7 +41,7 @@ C=["#2dd4bf","#60a5fa","#fbbf24","#f472b6"],
 B={s:"/thingmodel/query-thing-model",l:"/thingmodel/query-device-property",h:"/thingmodel/query-device-property-history",f:"/device/file-list"};
 function d64(b){for(var s="",i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
 function tok(u,k){var e=new TextEncoder(),r="userid/"+u,t=Math.floor(Date.now()/1e3)+3600;
-return crypto.subtle.importKey("raw",e.encode(k),{name:"HMAC",hash:"SHA-1"},!1,["sign"])
+return crypto.subtle.importKey("raw",Uint8Array.from(atob(k.trim()),function(c){return c.charCodeAt(0)}),{name:"HMAC",hash:"SHA-1"},!1,["sign"])
 .then(function(x){return crypto.subtle.sign("HMAC",x,e.encode(t+"\nsha1\n"+r+"\n2018-10-31"))})
 .then(function(s){return "version=2018-10-31&res="+r+"&et="+t+"&method=sha1&sign="+encodeURIComponent(d64(new Uint8Array(s)))})}
 function api(b,p,q,t){return fetch(b.replace(/\/+$/,"")+p+"?"+new URLSearchParams(q),{headers:{Authorization:t}}).then(function(r){

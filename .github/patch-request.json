@@ -1,1 +1,0 @@
-{"file_path":"index.html","commit_message":"fix(index.html): HMAC 金鑰先做 Base64 decode（10403）","replacements":[{"find":"e.encode(k),{name:\"HMAC\"","replace":"Uint8Array.from(atob(k.trim()),function(c){return c.charCodeAt(0)}),{name:\"HMAC\""}]}
