@@ -1,1 +1,0 @@
-{"file_path":"index.html","commit_message":"fix(index.html): 簽名串改 et/method/res/version（10403）","replacements":[{"find":"e.encode(r+\"\\n\"+t)","replace":"e.encode(t+\"\\nsha1\\n\"+r+\"\\n2018-10-31\")"}]}
