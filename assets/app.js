@@ -207,7 +207,7 @@
         var isImg = /^(jpeg|jpg|png|bmp|gif|webp|tiff|tif)/i.test(String(f.kind || "")) ||
           /^image\//i.test(String(f.ct || "")) ||
           /\.(jpe?g|png|bmp|gif|webp|tiff?)$/i.test(String(f.name || ""));
-        var imgSrc = f.src || (isImg && f.fid ? DL + encodeURIComponent(f.fid) : "");
+        var imgSrc = f.src || (isImg && f.fid ? dlUrl(f.fid) : "");
         if (imgSrc) {
           var thumb = el("img", "file-thumb");
           thumb.alt = f.name || "設備圖片預覽";
