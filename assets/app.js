@@ -6,6 +6,10 @@
 
   var DATA = (typeof window !== "undefined" && window.ONENET) ? window.ONENET : null;
 
+  /* OneNET 香港節點設備文件下載端點：實測不帶 Authorization 也回傳影像位元組，
+     可直接作為 <img src> 的內嵌預覽來源。 */
+  var DL = "https://www.onenet.hk.chinamobile.com:2616/device/file-download?fid=";
+
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 
   function fmtTime(ms) {
