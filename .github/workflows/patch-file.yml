@@ -5,15 +5,18 @@ on:
     inputs:
       file_path:
         description: Repo relative path of the file to patch
-        required: true
+        required: false
+        default: ""
         type: string
       find_text:
         description: Exact text to find (must match exactly once)
-        required: true
+        required: false
+        default: ""
         type: string
       replace_text:
         description: Replacement text
-        required: true
+        required: false
+        default: ""
         type: string
       commit_message:
         description: Commit message
@@ -33,38 +36,54 @@ jobs:
 
       - name: Apply unique text replacement
         env:
-          FILE_PATH: ${{ inputs.file_path }}
-          FIND_TEXT: ${{ inputs.find_text }}
-          REPLACE_TEXT: ${{ inputs.replace_text }}
+          IN_FILE: ${{ inputs.file_path }}
+          IN_FIND: ${{ inputs.find_text }}
+          IN_REPLACE: ${{ inputs.replace_text }}
+          IN_MSG: ${{ inputs.commit_message }}
         run: |
           python3 -c '
-          import os, sys
-          p = os.environ["FILE_PATH"]
-          find = os.environ["FIND_TEXT"]
-          rep = os.environ["REPLACE_TEXT"]
+          import os, sys, json
+          p = os.environ.get("IN_FILE") or ""
+          find = os.environ.get("IN_FIND") or ""
+          rep = os.environ.get("IN_REPLACE") or ""
+          msg = os.environ.get("IN_MSG") or ""
+          req = ".github/patch-request.json"
+          from_request = False
           if not find:
-              print("find_text is empty")
+              if not os.path.exists(req):
+                  print("no inputs and no patch-request.json, nothing to do")
+                  sys.exit(1)
+              data = json.load(open(req, encoding="utf-8"))
+              p = data["file_path"]
+              find = data["find_text"]
+              rep = data["replace_text"]
+              msg = data.get("commit_message") or msg or "chore: patch file"
+              from_request = True
+          if not p or not find:
+              print("file_path or find_text is empty")
               sys.exit(1)
           s = open(p, encoding="utf-8", newline="").read()
           n = s.count(find)
           print("matches=%d" % n)
           if n != 1:
-              print("expected exactly 1 match, aborting no-write")
+              print("expected exactly 1 match, aborting without writing")
               sys.exit(1)
           open(p, "w", encoding="utf-8", newline="").write(s.replace(find, rep))
           print("patched " + p)
+          if from_request:
+              os.remove(req)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+              f.write("COMMIT_MESSAGE=%s\n" % msg.replace("\n", " "))
           '
 
       - name: Show diff
         run: git --no-pager diff --stat
 
       - name: Commit and push
-        env:
-          COMMIT_MESSAGE: ${{ inputs.commit_message }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "no changes to commit"; exit 0; fi
-          git commit -m "$COMMIT_MESSAGE"
+          git commit -m "$COMMIT_MESSAGE"
           git push
