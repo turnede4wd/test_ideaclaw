@@ -1,0 +1,70 @@
+name: patch-file
+
+on:
+  workflow_dispatch:
+    inputs:
+      file_path:
+        description: Repo relative path of the file to patch
+        required: true
+        type: string
+      find_text:
+        description: Exact text to find (must match exactly once)
+        required: true
+        type: string
+      replace_text:
+        description: Replacement text
+        required: true
+        type: string
+      commit_message:
+        description: Commit message
+        required: false
+        default: "chore: patch file"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Apply unique text replacement
+        env:
+          FILE_PATH: ${{ inputs.file_path }}
+          FIND_TEXT: ${{ inputs.find_text }}
+          REPLACE_TEXT: ${{ inputs.replace_text }}
+        run: |
+          python3 -c '
+          import os, sys
+          p = os.environ["FILE_PATH"]
+          find = os.environ["FIND_TEXT"]
+          rep = os.environ["REPLACE_TEXT"]
+          if not find:
+              print("find_text is empty")
+              sys.exit(1)
+          s = open(p, encoding="utf-8", newline="").read()
+          n = s.count(find)
+          print("matches=%d" % n)
+          if n != 1:
+              print("expected exactly 1 match, aborting no-write")
+              sys.exit(1)
+          open(p, "w", encoding="utf-8", newline="").write(s.replace(find, rep))
+          print("patched " + p)
+          '
+
+      - name: Show diff
+        run: git --no-pager diff --stat
+
+      - name: Commit and push
+        env:
+          COMMIT_MESSAGE: ${{ inputs.commit_message }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes to commit"; exit 0; fi
+          git commit -m "$COMMIT_MESSAGE"
+          git push
