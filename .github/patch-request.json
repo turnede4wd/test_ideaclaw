@@ -1,1 +1,0 @@
-{"file_path":"index.html","commit_message":"fix(index.html): OneNET token res 改為 userid/{user_id} 原樣（不做 URI 編碼）","replacements":[{"find":"\"&res=\"+encodeURIComponent(r)+\"&et=\"","replace":"\"&res=\"+r+\"&et=\""}]}
