@@ -232,9 +232,8 @@
     var note = document.getElementById("fileNote");
     if (note) {
       note.textContent =
-        "共 " + files.length + " 筆檔案。影像檔的二進位內容無法透過 OneNET Connector 取得可嵌入的 base64 資料，" +
-        "因此本頁僅顯示檔案資訊（檔名、大小、建立時間、類型與檔案 ID），不內嵌預覽圖。" +
-        "若需要實際影像，請於裝置端或平台上另行下載。";
+        "共 " + files.length + " 筆檔案。影像檔透過 file-download 端點直接內嵌預覽（不需 Authorization）。" +
+        "若預覽圖未出現，可能是該端點被 CORS／憑證限制封鎖或檔案本身無法下載，可改用代理端點或於裝置端另行下載。";
     }
   }
 
