@@ -46,34 +46,43 @@ jobs:
           p = os.environ.get("IN_FILE") or ""
           find = os.environ.get("IN_FIND") or ""
           rep = os.environ.get("IN_REPLACE") or ""
-          msg = os.environ.get("IN_MSG") or ""
+          msg = os.environ.get("IN_MSG") or "chore: patch file"
           req = ".github/patch-request.json"
           from_request = False
-          if not find:
+          reps = None
+          if find:
+              reps = [{"find": find, "replace": rep}]
+          else:
               if not os.path.exists(req):
                   print("no inputs and no patch-request.json, nothing to do")
                   sys.exit(1)
               data = json.load(open(req, encoding="utf-8"))
               p = data["file_path"]
-              find = data["find_text"]
-              rep = data["replace_text"]
-              msg = data.get("commit_message") or msg or "chore: patch file"
+              reps = data.get("replacements") or [{"find": data["find_text"], "replace": data["replace_text"]}]
+              msg = data.get("commit_message") or msg
               from_request = True
-          if not p or not find:
-              print("file_path or find_text is empty")
+          if not p or not reps:
+              print("file_path or replacements missing")
               sys.exit(1)
           s = open(p, encoding="utf-8", newline="").read()
-          n = s.count(find)
-          print("matches=%d" % n)
-          if n != 1:
-              print("expected exactly 1 match, aborting without writing")
-              sys.exit(1)
-          open(p, "w", encoding="utf-8", newline="").write(s.replace(find, rep))
-          print("patched " + p)
+          for i, r in enumerate(reps):
+              f = r["find"]
+              t = r["replace"]
+              if not f:
+                  print("replacement %d has empty find" % (i + 1))
+                  sys.exit(1)
+              n = s.count(f)
+              print("replacement %d matches=%d" % (i + 1, n))
+              if n != 1:
+                  print("abort: expected exactly 1 match, nothing written")
+                  sys.exit(1)
+              s = s.replace(f, t, 1)
+          open(p, "w", encoding="utf-8", newline="").write(s)
+          print("patched " + p + " with %d replacements" % len(reps))
           if from_request:
               os.remove(req)
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
-              f.write("COMMIT_MESSAGE=%s\n" % msg.replace("\n", " "))
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fenv:
+              fenv.write("COMMIT_MESSAGE=%s\n" % msg.replace("\n", " "))
           '
 
       - name: Show diff
