@@ -1,0 +1,22 @@
+{
+  "file_path": "index.html",
+  "commit_message": "fix(index.html): 修正 OneNET token 簽名（AccessKey 先 Base64 解碼、簽名串改 et/method/res/version、res 改 products/{product_id} 且不 URI 編碼）以解決 10403",
+  "replacements": [
+    {
+      "find": "r=\"userid/\"+u,t=Math.floor",
+      "replace": "r=(u.indexOf(\"/\")>0?u:\"products/\"+u),t=Math.floor"
+    },
+    {
+      "find": "e.encode(k),{name:\"HMAC\"",
+      "replace": "Uint8Array.from(atob(k.trim()),function(c){return c.charCodeAt(0)}),{name:\"HMAC\""
+    },
+    {
+      "find": "x,e.encode(r+\"\\n\"+t)",
+      "replace": "x,e.encode(t+\"\\nsha1\\n\"+r+\"\\n2018-10-31\")"
+    },
+    {
+      "find": "\"&res=\"+encodeURIComponent(r)+\"",
+      "replace": "\"&res=\"+r+\""
+    }
+  ]
+}
