@@ -4,25 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       file_path:
-        description: Repo relative path of the file to patch
         required: false
         default: ""
-        type: string
       find_text:
-        description: Exact text to find (must match exactly once)
         required: false
         default: ""
-        type: string
       replace_text:
-        description: Replacement text
         required: false
         default: ""
-        type: string
       commit_message:
-        description: Commit message
         required: false
         default: "chore: patch file"
-        type: string
 
 permissions:
   contents: write
@@ -31,10 +23,9 @@ jobs:
   patch:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Apply unique text replacement
+      - name: Apply
         env:
           IN_FILE: ${{ inputs.file_path }}
           IN_FIND: ${{ inputs.find_text }}
@@ -42,57 +33,66 @@ jobs:
           IN_MSG: ${{ inputs.commit_message }}
         run: |
           python3 -c '
-          import os, sys, json
-          p = os.environ.get("IN_FILE") or ""
-          find = os.environ.get("IN_FIND") or ""
-          rep = os.environ.get("IN_REPLACE") or ""
-          msg = os.environ.get("IN_MSG") or "chore: patch file"
-          req = ".github/patch-request.json"
-          from_request = False
-          reps = None
+          import os,sys,json
+          p=os.environ.get("IN_FILE") or ""
+          find=os.environ.get("IN_FIND") or ""
+          rep=os.environ.get("IN_REPLACE") or ""
+          msg=os.environ.get("IN_MSG") or "chore: patch file"
+          req=".github/patch-request.json"
+          res=".github/patch-result.txt"
+          from_req=False
+          reps=None
           if find:
-              reps = [{"find": find, "replace": rep}]
+              reps=[{"find":find,"replace":rep}]
+          elif os.path.exists(req):
+              d=json.load(open(req,encoding="utf-8"))
+              p=d["file_path"]
+              reps=d.get("replacements") or [{"find":d["find_text"],"replace":d["replace_text"]}]
+              msg=d.get("commit_message") or msg
+              from_req=True
           else:
-              if not os.path.exists(req):
-                  print("no inputs and no patch-request.json, nothing to do")
-                  sys.exit(1)
-              data = json.load(open(req, encoding="utf-8"))
-              p = data["file_path"]
-              reps = data.get("replacements") or [{"find": data["find_text"], "replace": data["replace_text"]}]
-              msg = data.get("commit_message") or msg
-              from_request = True
-          if not p or not reps:
-              print("file_path or replacements missing")
+              print("no inputs and no request file")
               sys.exit(1)
-          s = open(p, encoding="utf-8", newline="").read()
-          for i, r in enumerate(reps):
-              f = r["find"]
-              t = r["replace"]
-              if not f:
-                  print("replacement %d has empty find" % (i + 1))
-                  sys.exit(1)
-              n = s.count(f)
-              print("replacement %d matches=%d" % (i + 1, n))
-              if n != 1:
-                  print("abort: expected exactly 1 match, nothing written")
-                  sys.exit(1)
-              s = s.replace(f, t, 1)
-          open(p, "w", encoding="utf-8", newline="").write(s)
-          print("patched " + p + " with %d replacements" % len(reps))
-          if from_request:
+          s=open(p,encoding="utf-8",newline="").read()
+          failed=False
+          parts=[]
+          for i,r in enumerate(reps):
+              f=r["find"]
+              t=r["replace"]
+              n=s.count(f)
+              parts.append("%d:%d"%(i+1,n))
+              if n!=1:
+                  failed=True
+                  key=f[:12]
+                  pos=s.find(key)
+                  c=0
+                  while pos>=0 and c<2:
+                      parts.append("ctx="+repr(s[max(0,pos-30):pos+70]))
+                      c+=1
+                      pos=s.find(key,pos+1)
+              else:
+                  s=s.replace(f,t,1)
+          if not failed:
+              open(p,"w",encoding="utf-8",newline="").write(s)
+          line=("FAIL " if failed else "OK ")+" ".join(parts)+"\n"
+          open(res,"w",encoding="utf-8").write(line)
+          print(line)
+          if from_req:
               os.remove(req)
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fenv:
-              fenv.write("COMMIT_MESSAGE=%s\n" % msg.replace("\n", " "))
+          env=os.environ["GITHUB_ENV"]
+          open(env,"a",encoding="utf-8").write("COMMIT_MESSAGE="+msg.replace("\n"," ")+"\n")
+          open(env,"a",encoding="utf-8").write("APPLY_FAILED="+("1" if failed else "0")+"\n")
           '
-
-      - name: Show diff
-        run: git --no-pager diff --stat
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then echo "no changes to commit"; exit 0; fi
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git commit -m "$COMMIT_MESSAGE"
           git push
+
+      - name: Fail if apply failed
+        if: env.APPLY_FAILED == '1'
+        run: exit 1
