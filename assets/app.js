@@ -8,7 +8,18 @@
 
   /* OneNET 香港節點設備文件下載端點：實測不帶 Authorization 也回傳影像位元組，
      可直接作為 <img src> 的內嵌預覽來源。 */
-  var DL = "https://www.onenet.hk.chinamobile.com:2616/device/file-download?fid=";
+  var DL_DEFAULT = "https://www.onenet.hk.chinamobile.com:2616";
+  function dlBase() {
+    var b = "";
+    try {
+      var el = document.getElementById("base");
+      if (el) b = String(el.value || "").trim();
+    } catch (e) {}
+    return (b || DL_DEFAULT).replace(/\/+$/, "");
+  }
+  function dlUrl(fid) {
+    return dlBase() + "/device/file-download?fid=" + encodeURIComponent(fid);
+  }
 
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 
